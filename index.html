@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cfe3f3">
+<meta name="robots" content="noindex, nofollow">
+<title>Para Abid</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%238a76c4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffe3a3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cielo: #cfe3f3;
+    --papel: #fdfcff;
+    --tinta: #362b52;
+    --jacaranda: #7d68b8;
+    --lila: #c9bdea;
+    --hoja: #6f9a72;
+    --texto: 'Alegreya', Georgia, serif;
+    --letra: 'Petit Formal Script', 'Segoe Script', cursive;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--cielo);
+    color: var(--tinta);
+    font-family: var(--texto);
+    overflow-x: hidden;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #paisaje { z-index: 0; }
+  #ramas { z-index: 1; }
+  #petalos { z-index: 1; } /* caen detrás de la carta para no estorbar la lectura */
+
+  main { position: relative; z-index: 2; }
+
+  /* ---------- Sobre ---------- */
+  .portada {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 24px;
+    text-align: center;
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .portada.saliendo { opacity: 0; transform: translateY(-18px); }
+  .sobre {
+    position: relative;
+    width: min(380px, 86vw);
+    aspect-ratio: 3 / 2;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    filter: drop-shadow(0 22px 30px rgba(70, 52, 120, .28));
+    transition: transform .35s ease;
+  }
+  .sobre:hover { transform: translateY(-6px) rotate(-.6deg); }
+  .sobre svg { display: block; width: 100%; height: 100%; }
+  .sobre .destinataria {
+    position: absolute;
+    left: 0; right: 0; bottom: 9%;
+    font-family: var(--letra);
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    color: var(--tinta);
+  }
+  .indicacion {
+    font-size: 1.15rem;
+    font-style: italic;
+    background: rgba(253, 252, 255, .78);
+    padding: 8px 20px;
+    border-radius: 99px;
+  }
+
+  /* ---------- Carta ---------- */
+  .carta {
+    width: min(640px, calc(100% - 28px));
+    margin: 0 auto;
+    padding: clamp(56px, 9vh, 96px) 0 clamp(150px, 26vh, 240px);
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  .carta.visible { opacity: 1; transform: none; }
+  .hoja-papel {
+    background: rgba(253, 252, 255, .92);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    /* arco de ventana arriba, esquinas apenas redondeadas abajo */
+    border-radius: 320px 320px 10px 10px / 150px 150px 10px 10px;
+    padding: clamp(70px, 11vw, 104px) clamp(26px, 8vw, 76px) clamp(44px, 8vw, 68px);
+    box-shadow: 0 30px 70px -24px rgba(64, 46, 112, .45);
+    outline: 1px solid rgba(125, 104, 184, .35);
+    outline-offset: -12px;
+  }
+  h1 {
+    font-family: var(--letra);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 11vw, 4rem);
+    line-height: 1.3;
+    text-align: center;
+    color: var(--jacaranda);
+    margin-bottom: 12px;
+  }
+  .flor { display: block; width: 34px; height: 34px; margin: 0 auto; }
+  p {
+    font-size: clamp(1.13rem, 4.2vw, 1.28rem);
+    line-height: 1.85;
+    margin-top: 1.7em;
+    text-align: center;
+    text-wrap: pretty;
+  }
+  p span { display: block; }
+  .separador { margin-top: 2.6em; }
+  .princesa {
+    font-family: var(--letra);
+    font-size: clamp(1.55rem, 6.4vw, 2.1rem);
+    line-height: 1.7;
+    color: var(--jacaranda);
+    margin-top: 1.4em;
+  }
+  .princesa + p { margin-top: .8em; }
+  .firma {
+    margin-top: 2.8em;
+    text-align: right;
+    font-style: italic;
+    color: var(--jacaranda);
+  }
+
+  button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 4px; }
+  .carta:focus { outline: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; animation: none !important; }
+    #petalos { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="paisaje" aria-hidden="true"></canvas>
+<canvas id="ramas" aria-hidden="true"></canvas>
+<canvas id="petalos" aria-hidden="true"></canvas>
+
+<main>
+  <section class="portada" id="portada">
+    <button class="sobre" id="abrir" type="button" aria-label="Abrir la carta para Abid">
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <rect width="300" height="200" rx="8" fill="#fdfcff"/>
+        <path d="M0 196 L118 98 M300 196 L182 98" stroke="#d9d0ef" stroke-width="1.5" fill="none"/>
+        <path d="M2 4 L150 118 L298 4 Q296 0 292 0 L8 0 Q4 0 2 4Z" fill="#e9e3f8" stroke="#c9bdea" stroke-width="1.5"/>
+        <g transform="translate(150 112)">
+          <circle r="25" fill="#7d68b8"/>
+          <g fill="#e9e3f8">
+            <ellipse cy="-10" rx="6" ry="9"/>
+            <ellipse cy="-10" rx="6" ry="9" transform="rotate(72)"/>
+            <ellipse cy="-10" rx="6" ry="9" transform="rotate(144)"/>
+            <ellipse cy="-10" rx="6" ry="9" transform="rotate(216)"/>
+            <ellipse cy="-10" rx="6" ry="9" transform="rotate(288)"/>
+          </g>
+          <circle r="5" fill="#ffe3a3"/>
+        </g>
+      </svg>
+      <span class="destinataria">Para Abid</span>
+    </button>
+    <p class="indicacion">Toca el sobre para abrir tu carta</p>
+  </section>
+
+  <article class="carta" id="carta" tabindex="-1" hidden>
+    <div class="hoja-papel">
+      <h1>Para Abid</h1>
+      <svg class="flor" viewBox="-20 -20 40 40" aria-hidden="true">
+        <g fill="#c9bdea">
+          <ellipse cy="-10" rx="6" ry="9"/>
+          <ellipse cy="-10" rx="6" ry="9" transform="rotate(72)"/>
+          <ellipse cy="-10" rx="6" ry="9" transform="rotate(144)"/>
+          <ellipse cy="-10" rx="6" ry="9" transform="rotate(216)"/>
+          <ellipse cy="-10" rx="6" ry="9" transform="rotate(288)"/>
+        </g>
+        <circle r="5" fill="#f2c866"/>
+      </svg>
+
+      <p>
+        <span>Hermoso día, cierto es,</span>
+        <span>Soleado, cierto es,</span>
+        <span>Radiante como tú ya sabes,</span>
+        <span>Deslumbra como todo lo que está a tu alrededor Abid.</span>
+      </p>
+
+      <p>
+        <span>Ayer no aparecí, pues el peso de las obligaciones a veces es mayor, a veces es pasajero.</span>
+        <span>Espero hayas tenido un hermoso día, tanto ayer como hoy.</span>
+      </p>
+
+      <p>Espero mis palabras puedan hacerte feliz.</p>
+
+      <p class="princesa separador">Princesa de suspiros</p>
+      <p>
+        <span>jamás olvides levantar la cabeza</span>
+        <span>Jamás olvides, que nadie te va a pisotear</span>
+        <span>Pues el mundo merece arder, si es que lágrima derramas</span>
+        <span>Así como el caballero negro, en la sombra</span>
+        <span>Sin ser visto.</span>
+      </p>
+
+      <p class="separador">
+        <span>Tú eres fuerte, aunque lo niegues</span>
+        <span>Aunque llores tus heridas,</span>
+        <span>Tu ángel vendrá a curarlas</span>
+        <span>Vive, princesa de suspiros</span>
+        <span>Pues el mundo, sonríe y quiere sonreír contigo</span>
+      </p>
+
+      <p class="firma">Tu amigo secreto</p>
+    </div>
+  </article>
+</main>
+
+<script>
+(() => {
+  /* ============ Paisaje de primavera ============ */
+  const $ = id => document.getElementById(id);
+  const fondo = $('paisaje'), ramas = $('ramas'), aire = $('petalos');
+  const cf = fondo.getContext('2d'), cr = ramas.getContext('2d'), ca = aire.getContext('2d');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FLORES = ['#8a76c4', '#9d89d4', '#b3a0e0', '#c9bbec', '#7a65b5'];
+  let W = 0, H = 0, ramaIzq, ramaDer, petalos = [];
+
+  // azar con semilla: el paisaje es siempre el mismo al redimensionar
+  let semilla = 7;
+  const azar = (a = 0, b = 1) => {
+    semilla = (semilla * 16807) % 2147483647;
+    return a + (semilla / 2147483647) * (b - a);
+  };
+  const elegir = lista => lista[Math.floor(azar(0, lista.length))];
+
+  function lienzo(canvas, ctx) {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = W * d;
+    canvas.height = H * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+
+  function ovalo(g, x, y, rx, ry, giro, color) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, giro, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function colina(base, alto, fase, arriba, abajo) {
+    const grad = cf.createLinearGradient(0, H * base - alto, 0, H);
+    grad.addColorStop(0, arriba);
+    grad.addColorStop(1, abajo);
+    cf.fillStyle = grad;
+    cf.beginPath();
+    cf.moveTo(0, H);
+    for (let x = 0; x <= W + 8; x += 8) {
+      const t = x / Math.max(W, 700);
+      cf.lineTo(x, H * base + Math.sin(t * 5 + fase) * alto + Math.sin(t * 11 + fase * 2) * alto * .3);
+    }
+    cf.lineTo(W, H);
+    cf.fill();
+  }
+
+  function pintarPaisaje() {
+    const cielo = cf.createLinearGradient(0, 0, 0, H);
+    cielo.addColorStop(0, '#b9d6f0');
+    cielo.addColorStop(.5, '#e4ecfa');
+    cielo.addColorStop(.75, '#fdf1e4');
+    cf.fillStyle = cielo;
+    cf.fillRect(0, 0, W, H);
+
+    const sx = W * .72, sy = H * .24, r = Math.max(W, H) * .42;
+    const sol = cf.createRadialGradient(sx, sy, 0, sx, sy, r);
+    sol.addColorStop(0, 'rgba(255,252,232,1)');
+    sol.addColorStop(.09, 'rgba(255,236,178,.85)');
+    sol.addColorStop(1, 'rgba(255,236,178,0)');
+    cf.fillStyle = sol;
+    cf.fillRect(0, 0, W, H);
+
+    cf.save();
+    cf.filter = 'blur(14px)';
+    for (const [cx, cy, e] of [[.18, .2, 1], [.55, .1, .7], [.9, .42, .85], [.34, .46, .6]]) {
+      for (let i = 0; i < 7; i++) {
+        ovalo(cf, W * cx + azar(-90, 90) * e, H * cy + azar(-10, 10), azar(35, 70) * e, azar(14, 26) * e, 0, 'rgba(255,255,255,.55)');
+      }
+    }
+    cf.restore();
+
+    colina(.70, H * .035, 1.2, '#b7c4e2', '#cdd9e6');
+    colina(.77, H * .032, 3.6, '#b4cfae', '#c8dcb8');
+    colina(.85, H * .028, 5.4, '#99bd8c', '#7da673');
+    colina(.93, H * .018, 2.1, '#83ab76', '#5f8a60');
+
+    // hierba y florecillas
+    for (let i = 0; i < W * .7; i++) {
+      const x = azar(0, W), y = azar(H * .87, H + 6), l = azar(6, 18);
+      cf.strokeStyle = elegir(['#5f8c5c', '#7fa970', '#a3c68c']);
+      cf.lineWidth = 1.2;
+      cf.beginPath();
+      cf.moveTo(x, y);
+      cf.quadraticCurveTo(x + azar(-3, 3), y - l * .6, x + azar(-7, 7), y - l);
+      cf.stroke();
+    }
+    for (let i = 0; i < W * .16; i++) {
+      const x = azar(0, W), y = azar(H * .86, H), t = 1 + ((y - H * .86) / (H * .14)) * 2.4;
+      const color = elegir(['#ffffff', '#ffffff', '#ffe08a', '#c9bbec', '#f6c9d8']);
+      for (let k = 0; k < 5; k++) {
+        const a = k * Math.PI * .4;
+        ovalo(cf, x + Math.cos(a) * t, y + Math.sin(a) * t * .7, t, t * .65, a, color);
+      }
+      ovalo(cf, x, y, t * .6, t * .5, 0, '#f2b94f');
+    }
+  }
+
+  // Racimo de flores de jacarandá: campanillas colgantes
+  function racimo(g, x, y, s) {
+    for (let i = 0; i < 46; i++) {
+      const dy = azar(-.4, 1.1), ancho = 34 * (1.25 - Math.max(dy, 0) * .75);
+      const fx = x + azar(-ancho, ancho) * s, fy = y + dy * 44 * s;
+      const giro = azar(-.7, .7), color = elegir(FLORES);
+      g.save();
+      g.translate(fx, fy);
+      g.rotate(giro);
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, -7 * s);
+      g.bezierCurveTo(4 * s, -4 * s, 4 * s, 3 * s, 7 * s, 6 * s);
+      g.quadraticCurveTo(0, 10 * s, -7 * s, 6 * s);
+      g.bezierCurveTo(-4 * s, 3 * s, -4 * s, -4 * s, 0, -7 * s);
+      g.fill();
+      ovalo(g, 0, 6 * s, 3 * s, 1.7 * s, 0, 'rgba(255,255,255,.5)');
+      g.restore();
+    }
+  }
+
+  // Hoja compuesta, fina como la del jacarandá
+  function fronda(g, x, y, angulo, largo) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(angulo);
+    g.strokeStyle = '#7d9f78';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(largo, 0);
+    g.stroke();
+    for (let d = 8; d < largo; d += 6) {
+      for (const lado of [-1, 1]) ovalo(g, d, lado * 5, 6, 1.8, lado * .8, 'rgba(111,154,114,.8)');
+    }
+    g.restore();
+  }
+
+  function crearRama(ancho, alto, escala) {
+    const c = document.createElement('canvas'), d = Math.min(devicePixelRatio || 1, 2);
+    c.width = ancho * d;
+    c.height = alto * d;
+    const g = c.getContext('2d');
+    g.scale(d, d);
+    g.lineCap = 'round';
+    const puntas = [];
+    (function crecer(x, y, a, largo, grosor, nivel) {
+      const x2 = x + Math.cos(a) * largo, y2 = y + Math.sin(a) * largo;
+      g.strokeStyle = '#6b5566';
+      g.lineWidth = grosor;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo((x + x2) / 2 + azar(-9, 9), (y + y2) / 2 - azar(0, 14), x2, y2);
+      g.stroke();
+      if (nivel < 3) puntas.push([x2, y2]);
+      if (nivel === 0) return;
+      crecer(x2, y2, a + azar(-.5, -.1), largo * azar(.68, .84), grosor * .66, nivel - 1);
+      crecer(x2, y2, a + azar(.15, .75), largo * azar(.6, .8), grosor * .6, nivel - 1);
+    })(0, alto * .08, .12, ancho * .27, 15 * escala, 4);
+    for (const [x, y] of puntas) fronda(g, x, y, azar(-.6, 1.4), azar(45, 80) * escala);
+    for (const [x, y] of puntas) if (azar() > .25) racimo(g, x + azar(-10, 10), y, azar(.6, 1.05) * escala);
+    return c;
+  }
+
+  function medir() {
+    W = innerWidth;
+    H = innerHeight;
+    lienzo(fondo, cf);
+    lienzo(ramas, cr);
+    lienzo(aire, ca);
+    semilla = 7;
+    pintarPaisaje();
+    const ancho = Math.min(Math.max(W * .46, 250), 640);
+    const escala = Math.min(Math.max(ancho / 520, .6), 1.15);
+    semilla = 23;
+    ramaIzq = { img: crearRama(ancho, ancho * .9, escala), w: ancho, h: ancho * .9 };
+    semilla = 91;
+    ramaDer = { img: crearRama(ancho * .8, ancho * .8, escala * .85), w: ancho * .8, h: ancho * .8 };
+    semilla = 311;
+    petalos = Array.from({ length: W < 600 ? 22 : 44 }, () => nuevoPetalo(azar(0, H)));
+    dibujar(0);
+  }
+
+  function nuevoPetalo(y = -20) {
+    return {
+      x: Math.random() * W, y,
+      t: 3.5 + Math.random() * 4.5,
+      v: 16 + Math.random() * 24,
+      fase: Math.random() * 6.3,
+      color: FLORES[Math.floor(Math.random() * FLORES.length)]
+    };
+  }
+
+  let antes = 0;
+  function dibujar(ms) {
+    const s = ms / 1000, dt = Math.min(s - antes, .05);
+    antes = s;
+
+    cr.clearRect(0, 0, W, H);
+    cr.save();
+    cr.translate(-14, -10);
+    cr.rotate(quieto ? 0 : Math.sin(s * .55) * .012);
+    cr.drawImage(ramaIzq.img, 0, 0, ramaIzq.w, ramaIzq.h);
+    cr.restore();
+    cr.save();
+    cr.translate(W + 14, -26);
+    cr.rotate(quieto ? 0 : Math.sin(s * .45 + 2) * .014);
+    cr.scale(-1, 1);
+    cr.drawImage(ramaDer.img, 0, 0, ramaDer.w, ramaDer.h);
+    cr.restore();
+
+    ca.clearRect(0, 0, W, H);
+    ca.globalAlpha = .8;
+    petalos.forEach((p, i) => {
+      p.y += p.v * dt;
+      p.x += (Math.sin(s * .8 + p.fase) * 18 + 7) * dt;
+      if (p.y > H + 20 || p.x > W + 20) petalos[i] = nuevoPetalo();
+      ovalo(ca, p.x, p.y, p.t, p.t * (.35 + Math.abs(Math.sin(s * 1.3 + p.fase)) * .35), p.fase + s * .6, p.color);
+    });
+  }
+
+  function animar(ms) {
+    dibujar(ms);
+    requestAnimationFrame(animar);
+  }
+
+  let espera;
+  addEventListener('resize', () => {
+    clearTimeout(espera);
+    // en el celular la barra del navegador cambia la altura al desplazarse
+    espera = setTimeout(() => { if (innerWidth !== W || Math.abs(innerHeight - H) > 120) medir(); }, 200);
+  });
+  medir();
+  if (!quieto) requestAnimationFrame(animar);
+
+  /* ============ Abrir la carta ============ */
+  $('abrir').addEventListener('click', () => {
+    $('portada').classList.add('saliendo');
+    setTimeout(() => {
+      $('portada').hidden = true;
+      const carta = $('carta');
+      carta.hidden = false;
+      scrollTo(0, 0);
+      carta.getBoundingClientRect();
+      carta.classList.add('visible');
+      carta.focus({ preventScroll: true });
+    }, quieto ? 0 : 700);
+  }, { once: true });
+})();
+</script>
+</body>
+</html>
