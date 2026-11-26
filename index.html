@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#cfe3f3">
 <meta name="robots" content="noindex, nofollow">
-<title>Para Abid</title>
+<title>Para ti</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%238a76c4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffe3a3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,9 +66,11 @@
   .sobre svg { display: block; width: 100%; height: 100%; }
   .sobre .destinataria {
     position: absolute;
-    left: 0; right: 0; bottom: 9%;
+    left: 0; right: 0; bottom: 5%;
+    line-height: 1.5;
+    padding: 0 8px;
     font-family: var(--letra);
-    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    font-size: clamp(.95rem, 4.4vw, 1.25rem);
     color: var(--tinta);
   }
   .indicacion {
@@ -109,6 +111,7 @@
     color: var(--jacaranda);
     margin-bottom: 12px;
   }
+  h1 small { display: block; font-size: .48em; line-height: 1.7; text-wrap: balance; }
   .flor { display: block; width: 34px; height: 34px; margin: 0 auto; }
   p {
     font-size: clamp(1.13rem, 4.2vw, 1.28rem);
@@ -151,7 +154,7 @@
 
 <main>
   <section class="portada" id="portada">
-    <button class="sobre" id="abrir" type="button" aria-label="Abrir la carta para Abid">
+    <button class="sobre" id="abrir" type="button" aria-label="Abrir tu carta">
       <svg viewBox="0 0 300 200" aria-hidden="true">
         <rect width="300" height="200" rx="8" fill="#fdfcff"/>
         <path d="M0 196 L118 98 M300 196 L182 98" stroke="#d9d0ef" stroke-width="1.5" fill="none"/>
@@ -168,14 +171,14 @@
           <circle r="5" fill="#ffe3a3"/>
         </g>
       </svg>
-      <span class="destinataria">Para Abid</span>
+      <span class="destinataria">Para ti,<br>mi estimada amiga secreta</span>
     </button>
     <p class="indicacion">Toca el sobre para abrir tu carta</p>
   </section>
 
   <article class="carta" id="carta" tabindex="-1" hidden>
     <div class="hoja-papel">
-      <h1>Para Abid</h1>
+      <h1>Para ti, <small>mi estimada amiga secreta</small></h1>
       <svg class="flor" viewBox="-20 -20 40 40" aria-hidden="true">
         <g fill="#c9bdea">
           <ellipse cy="-10" rx="6" ry="9"/>
@@ -218,7 +221,7 @@
         <span>Pues el mundo, sonríe y quiere sonreír contigo</span>
       </p>
 
-      <p class="firma">Tu amigo secreto</p>
+      <p class="firma">Tu amig@ secret@</p>
     </div>
   </article>
 </main>
